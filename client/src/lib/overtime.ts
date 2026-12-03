@@ -3,8 +3,9 @@
  * the presentation gets; each level adds effects on top of the previous one.
  */
 
-export const SKULL_INTERVAL_MS = 10_000;
-const MAX_SKULLS = 40;
+/** Maximum number of objects raining down, reached one minute into overtime. */
+export const MAX_RAIN_DROPS = 36;
+const RAIN_RAMP_MS = 60_000;
 const MESSAGE_INTERVAL_MS = 4_000;
 
 export type OvertimeLevel = 0 | 1 | 2 | 3 | 4;
@@ -19,9 +20,14 @@ export function getOvertimeLevel(remainingMs: number): OvertimeLevel {
   return 4;
 }
 
-export function getSkullCount(remainingMs: number): number {
+/**
+ * Number of objects raining down: a single skull when overtime starts, growing
+ * steadily to the full rain one minute in.
+ */
+export function getRainDropCount(remainingMs: number): number {
   if (remainingMs >= 0) return 0;
-  return Math.min(MAX_SKULLS, 1 + Math.floor(-remainingMs / SKULL_INTERVAL_MS));
+  const progress = Math.min(1, -remainingMs / RAIN_RAMP_MS);
+  return 1 + Math.floor(progress * (MAX_RAIN_DROPS - 1));
 }
 
 const MESSAGES: Record<Exclude<OvertimeLevel, 0>, string[]> = {

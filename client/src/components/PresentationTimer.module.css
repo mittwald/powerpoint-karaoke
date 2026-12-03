@@ -6,7 +6,7 @@
  *   notice    grows and warms up towards amber
  *   warning   (last minute) amber
  *   critical  (last 30 s) red and pulsing obnoxiously
- *   overtime  red, pulsing, shaking and glitching, collecting skulls and
+ *   overtime  red, pulsing, shaking and glitching, with snarky messages,
  *             escalating through levels 1–4 (bigger, Comic Sans, roaming)
  */
 .timer {
@@ -256,7 +256,7 @@
   }
 }
 
-/* Rotating snark below the skulls. */
+/* Rotating snark below the slide time. */
 .message {
   max-width: 12rem;
   font-size: 0.8125rem;
@@ -308,30 +308,6 @@
   }
 }
 
-/* --- Overtime skulls ---------------------------------------------------- */
-
-.skulls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.125rem;
-  max-width: 12rem;
-  font-size: 1.25rem;
-  line-height: 1.2;
-}
-
-.skull {
-  animation: skull-pop 400ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-
-@keyframes skull-pop {
-  from {
-    transform: scale(0) rotate(-45deg);
-  }
-  to {
-    transform: scale(1) rotate(0deg);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .timer,
   .timer[data-stage="critical"],
@@ -339,7 +315,6 @@
   .timer[data-level="4"],
   .timer[data-stage="overtime"] .total::before,
   .timer[data-stage="overtime"] .total::after,
-  .skull,
   .message {
     animation: none;
     transition: none;

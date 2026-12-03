@@ -64,7 +64,10 @@
     opacity: 0.8;
   }
 
+  /* No falling: the debris just lies scattered across the screen. */
   .drop {
-    display: none;
+    top: var(--rest-y);
+    animation: none;
+    transform: rotate(var(--spin));
   }
 }

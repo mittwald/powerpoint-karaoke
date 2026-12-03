@@ -17,7 +17,7 @@ import PresentationTimer from "@/components/PresentationTimer";
 import OvertimeChaos from "@/components/OvertimeChaos";
 import { usePresentationTimer } from "@/hooks/usePresentationTimer";
 import { timerSettingsFromSearch } from "@/lib/timerSettings";
-import { getOvertimeLevel } from "@/lib/overtime";
+import { getOvertimeLevel, getRainDropCount } from "@/lib/overtime";
 import styles from "./Presentation.module.css";
 
 const SLIDE_DISSOLVE_MS = 700;
@@ -179,7 +179,7 @@ export default function Presentation() {
           </div>
         );
       })}
-      <OvertimeChaos level={overtimeLevel} />
+      <OvertimeChaos level={overtimeLevel} dropCount={getRainDropCount(timer.totalRemainingMs)} />
       <PresentationTimer timer={timer} totalMs={totalMs} />
       <PresentationControls
         currentSlide={currentSlide}

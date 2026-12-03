@@ -4,7 +4,6 @@ import {
   getOvertimeLevel,
   getOvertimeMessage,
   getOvertimeMessageKey,
-  getSkullCount,
 } from "@/lib/overtime";
 import styles from "./PresentationTimer.module.css";
 
@@ -45,7 +44,6 @@ export default function PresentationTimer({ timer, totalMs }: PresentationTimerP
   const stage = getStage(totalRemainingMs, intensity);
 
   const overtimeLevel = getOvertimeLevel(totalRemainingMs);
-  const skullCount = getSkullCount(totalRemainingMs);
   const overtimeMessage = getOvertimeMessage(totalRemainingMs);
 
   const slideFraction =
@@ -85,16 +83,6 @@ export default function PresentationTimer({ timer, totalMs }: PresentationTimerP
               style={{ transform: `scaleX(${slideFraction})` }}
             />
           </span>
-        </div>
-      )}
-
-      {skullCount > 0 && (
-        <div className={styles.skulls} aria-hidden data-testid="timer-skulls">
-          {Array.from({ length: skullCount }, (_, index) => (
-            <span key={index} className={styles.skull}>
-              💀
-            </span>
-          ))}
         </div>
       )}
 

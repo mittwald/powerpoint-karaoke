@@ -13,7 +13,7 @@ A web application that generates humorous PowerPoint karaoke presentations from 
 - Mix of photo slides (from Unsplash), text slides, quote slides, graph slides, and bio slide
 - Manual navigation controls (previous, next, exit)
 - Soft dissolve transition between slides (disabled with reduced-motion preference)
-- **Presentation timer**: configurable presentation time (default 10 min) with total and per-slide remaining time; escalates visually towards the end (red and pulsing from 30 s); overtime escalates in four levels (glitching digits, snarky messages, a skull every 10 s, heartbeat vignette, Comic Sans, skull rain, seasick slides, roaming timer)
+- **Presentation timer**: configurable presentation time (default 10 min) with total and per-slide remaining time; escalates visually towards the end (red and pulsing from 30 s); overtime escalates in four levels (glitching digits, snarky messages, heartbeat vignette, Comic Sans, seasick slides, roaming timer) while skulls and other debris rain down, from a single skull to a full downpour after one minute
 - **Auto-advance** (optional): after the title slide, slides advance on their own so the closing slide is reached when time is up
 - Keyboard shortcuts (arrow keys, space, escape)
 - **Persistent presentations**: All generated presentations are saved to database
@@ -58,7 +58,7 @@ client/
       PresentationSlide.tsx - Individual slide renderer
       PresentationControls.tsx - Navigation controls
       PresentationTimer.tsx - Remaining-time display (total + per slide) with escalation stages
-      OvertimeChaos.tsx - Full-screen overtime effects (heartbeat vignette, skull rain)
+      OvertimeChaos.tsx - Full-screen overtime effects (debris rain, heartbeat vignette)
       slides/
         SlideFrame.tsx - Shared black slide frame with mittwald logo
         slides.module.css - Presentation-scale slide styling
@@ -76,7 +76,7 @@ client/
       usePresentationTimer.ts - Presentation clock, per-slide budgets, auto-advance
     lib/
       timerSettings.ts - Timer settings (minutes, auto-advance) as URL query parameters
-      overtime.ts - Overtime levels, skull count and snarky messages
+      overtime.ts - Overtime levels, rain density and snarky messages
 server/
   lib/
     openai.ts - OpenAI integration for narrative generation

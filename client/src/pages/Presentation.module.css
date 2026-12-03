@@ -5,9 +5,15 @@
   background: #000;
 }
 
+/*
+ * Each layer is its own stacking context, so z-indexed content inside a
+ * slide (text, logo) cannot rise above the other layer during a dissolve.
+ */
 .slideLayer {
   position: absolute;
   inset: 0;
+  isolation: isolate;
+  z-index: 0;
 }
 
 /*
@@ -16,6 +22,7 @@
  * stage shine through halfway and dim the picture.
  */
 .entering {
+  z-index: 1;
   animation-name: dissolve-in;
   animation-timing-function: ease-in-out;
   animation-fill-mode: both;

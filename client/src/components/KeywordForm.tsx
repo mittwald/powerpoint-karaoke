@@ -38,13 +38,13 @@ import {
   DEFAULT_PRESENTATION_MINUTES,
   MAX_PRESENTATION_MINUTES,
   MIN_PRESENTATION_MINUTES,
-  type TimerSettings,
-  timerSettingsToSearch,
-} from "@/lib/timerSettings";
+  type PlaybackSettings,
+  playbackSettingsToSearch,
+} from "@/lib/playbackSettings";
 
-// Timer settings are only used when showing the presentation; they are not
+// Playback settings are only used when showing the presentation; they are not
 // sent to the generator.
-type FormValues = KeywordInput & TimerSettings;
+type FormValues = KeywordInput & PlaybackSettings;
 
 const LANGUAGE_OPTIONS: { value: KeywordInput["language"]; label: string }[] = [
   { value: "english", label: "English" },
@@ -99,16 +99,26 @@ export default function KeywordForm() {
       slideCount: 15,
       presentationMinutes: DEFAULT_PRESENTATION_MINUTES,
       autoAdvance: false,
+      technicalDifficulties: false,
     },
   });
 
   const Field = typedField(form);
 
-  const handleSubmit = async ({ presentationMinutes, autoAdvance, ...input }: FormValues) => {
+  const handleSubmit = async ({
+    presentationMinutes,
+    autoAdvance,
+    technicalDifficulties,
+    ...input
+  }: FormValues) => {
     generatingModal.open();
     try {
       const id = await generatePresentation(input);
-      const search = timerSettingsToSearch({ presentationMinutes, autoAdvance });
+      const search = playbackSettingsToSearch({
+        presentationMinutes,
+        autoAdvance,
+        technicalDifficulties,
+      });
       return () => navigate(`/presentation/${id}?${search}`);
     } catch (error) {
       console.error("Error:", error);
@@ -234,11 +244,18 @@ export default function KeywordForm() {
             </Field>
           </ColumnLayout>
           <Flex align="center" justify="space-between" wrap="wrap" gap="m">
-            <Field name="autoAdvance">
-              <Checkbox data-testid="checkbox-auto-advance">
-                Advance slides automatically
-              </Checkbox>
-            </Field>
+            <Flex align="center" wrap="wrap" columnGap="l" rowGap="s">
+              <Field name="autoAdvance">
+                <Checkbox data-testid="checkbox-auto-advance">
+                  Auto-advance slides
+                </Checkbox>
+              </Field>
+              <Field name="technicalDifficulties">
+                <Checkbox data-testid="checkbox-technical-difficulties">
+                  Technical difficulties
+                </Checkbox>
+              </Field>
+            </Flex>
             <SubmitButton showFeedback={false} data-testid="button-generate">
               Generate presentation
             </SubmitButton>

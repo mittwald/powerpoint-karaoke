@@ -15,6 +15,7 @@ A web application that generates humorous PowerPoint karaoke presentations from 
 - Soft dissolve transition between slides (disabled with reduced-motion preference)
 - **Presentation timer**: configurable presentation time (default 10 min) with total and per-slide remaining time; escalates visually towards the end (red and pulsing from 30 s); overtime escalates in four levels (glitching digits, snarky messages, heartbeat vignette, Comic Sans, seasick slides, roaming timer) while skulls and other debris rain down, from a single skull to a full downpour after one minute
 - **Auto-advance** (optional): after the title slide, slides advance on their own so the closing slide is reached when time is up
+- **Technical difficulties** (optional): while the presentation runs, random fake problems hit the slide every 20-50 s for 3-5 s (no signal, upside-down, spinning, video glitch, blue screen, keystone, dying lamp, buffering, leaked speaker notes, …), announced by a countdown pill above the slide counter
 - Keyboard shortcuts (arrow keys, space, escape)
 - **Persistent presentations**: All generated presentations are saved to database
 - **Shareable links**: Each presentation gets a unique URL that can be shared
@@ -59,6 +60,7 @@ client/
       PresentationControls.tsx - Navigation controls
       PresentationTimer.tsx - Remaining-time display (total + per slide) with escalation stages
       OvertimeChaos.tsx - Full-screen overtime effects (debris rain, heartbeat vignette)
+      TechnicalDifficulties.tsx - Technical difficulty effects (slide wrapper, overlays, status pill)
       slides/
         SlideFrame.tsx - Shared black slide frame with mittwald logo
         slides.module.css - Presentation-scale slide styling
@@ -74,9 +76,11 @@ client/
       NotFound.tsx - 404 page
     hooks/
       usePresentationTimer.ts - Presentation clock, per-slide budgets, auto-advance
+      useTechnicalDifficulties.ts - Random scheduling of technical difficulties
     lib/
-      timerSettings.ts - Timer settings (minutes, auto-advance) as URL query parameters
+      playbackSettings.ts - Playback settings (minutes, auto-advance, technical difficulties) as URL query parameters
       overtime.ts - Overtime levels, rain density and snarky messages
+      technicalDifficulties.ts - List of technical difficulties and timing ranges
 server/
   lib/
     openai.ts - OpenAI integration for narrative generation
@@ -97,7 +101,7 @@ shared/
   - Output: `{ id, title, keywords, slides[] }`
 
 ## User Flow
-1. User enters 1-3 keywords, presenter name, difficulty level, language, slide count, presentation time and auto-advance
+1. User enters 1-3 keywords, presenter name, difficulty level, language, slide count, presentation time, auto-advance and technical difficulties
 2. Clicks "Generate Presentation"
 3. **Loading screen appears** with animated spinner and rotating humorous messages
 4. Backend uses OpenAI to generate complete presentation structure with coherent narrative

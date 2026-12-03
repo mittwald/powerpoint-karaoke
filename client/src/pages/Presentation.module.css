@@ -4,3 +4,34 @@
   overflow: hidden;
   background: #000;
 }
+
+.slideLayer {
+  position: absolute;
+  inset: 0;
+}
+
+/*
+ * Dissolve: the incoming slide fades in on top of the outgoing one, which
+ * stays fully opaque underneath. Fading both at once would let the black
+ * stage shine through halfway and dim the picture.
+ */
+.entering {
+  animation-name: dissolve-in;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+}
+
+@keyframes dissolve-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entering {
+    animation: none;
+  }
+}

@@ -15,6 +15,8 @@ import PresentationSlide from "@/components/PresentationSlide";
 import PresentationControls from "@/components/PresentationControls";
 import styles from "./Presentation.module.css";
 
+const SLIDE_DISSOLVE_MS = 700;
+
 /**
  * Slides are always black, so Flow components on top of them (controls,
  * chart axes, messages) have to render in the dark theme. Flow reads the
@@ -38,7 +40,10 @@ function useDarkTheme() {
 export default function Presentation() {
   const [, params] = useRoute("/presentation/:id");
   const [, navigate] = useLocation();
-  const [currentSlide, setCurrentSlide] = useState(0);
+  // `previous` is the slide being dissolved away; it stays mounted underneath
+  // the incoming slide until the fade-in has finished.
+  const [{ current: currentSlide, previous: previousSlide }, setNavigation] =
+    useState<{ current: number; previous: number | null }>({ current: 0, previous: null });
 
   useDarkTheme();
 
@@ -54,15 +59,38 @@ export default function Presentation() {
 
   const slides = data?.slides || [];
 
-  const handlePrevious = useCallback(() => {
-    if (slides.length === 0) return;
-    setCurrentSlide((prev) => Math.max(0, prev - 1));
-  }, [slides.length]);
+  const goTo = useCallback(
+    (getTarget: (current: number) => number) => {
+      if (slides.length === 0) return;
+      setNavigation((nav) => {
+        const target = Math.min(slides.length - 1, Math.max(0, getTarget(nav.current)));
+        return target === nav.current ? nav : { current: target, previous: nav.current };
+      });
+    },
+    [slides.length],
+  );
 
-  const handleNext = useCallback(() => {
-    if (slides.length === 0) return;
-    setCurrentSlide((prev) => Math.min(slides.length - 1, prev + 1));
-  }, [slides.length]);
+  const handlePrevious = useCallback(() => goTo((current) => current - 1), [goTo]);
+  const handleNext = useCallback(() => goTo((current) => current + 1), [goTo]);
+
+  // Unmount the outgoing slide once the incoming one has fully faded in.
+  useEffect(() => {
+    if (previousSlide === null) return;
+    const timeout = setTimeout(
+      () => setNavigation((nav) => ({ ...nav, previous: null })),
+      SLIDE_DISSOLVE_MS,
+    );
+    return () => clearTimeout(timeout);
+  }, [currentSlide, previousSlide]);
+
+  // Preload all photos so a photo slide never dissolves in before its image.
+  useEffect(() => {
+    for (const slide of slides) {
+      if (slide.type === "photo" && slide.imageUrl) {
+        new Image().src = slide.imageUrl;
+      }
+    }
+  }, [slides]);
 
   const handleExit = useCallback(() => {
     navigate("/");
@@ -117,7 +145,23 @@ export default function Presentation() {
 
   return (
     <div className={styles.stage}>
-      {slides[currentSlide] && <PresentationSlide slide={slides[currentSlide]} />}
+      {/* One keyed list, so the outgoing slide keeps its component instance
+          instead of remounting (which would e.g. restart chart animations). */}
+      {[previousSlide, currentSlide].map((index) => {
+        if (index === null || !slides[index]) return null;
+        const isEntering = index === currentSlide;
+        return (
+          <div
+            key={index}
+            className={isEntering ? `${styles.slideLayer} ${styles.entering}` : styles.slideLayer}
+            style={isEntering ? { animationDuration: `${SLIDE_DISSOLVE_MS}ms` } : undefined}
+            aria-hidden={!isEntering}
+            inert={!isEntering}
+          >
+            <PresentationSlide slide={slides[index]} />
+          </div>
+        );
+      })}
       <PresentationControls
         currentSlide={currentSlide}
         totalSlides={slides.length}

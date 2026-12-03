@@ -12,6 +12,7 @@ A web application that generates humorous PowerPoint karaoke presentations from 
 - Full-screen presentation mode
 - Mix of photo slides (from Unsplash), text slides, quote slides, graph slides, and bio slide
 - Manual navigation controls (previous, next, exit)
+- Soft dissolve transition between slides (disabled with reduced-motion preference)
 - Keyboard shortcuts (arrow keys, space, escape)
 - **Persistent presentations**: All generated presentations are saved to database
 - **Shareable links**: Each presentation gets a unique URL that can be shared

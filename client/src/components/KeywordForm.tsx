@@ -5,6 +5,7 @@ import {
   Action,
   ActionGroup,
   Button,
+  Checkbox,
   ColumnLayout,
   Content,
   Heading,
@@ -34,6 +35,17 @@ import {
   MIN_SLIDE_COUNT,
 } from "@shared/schema";
 import GeneratingModal from "./GeneratingModal";
+import {
+  DEFAULT_PRESENTATION_MINUTES,
+  MAX_PRESENTATION_MINUTES,
+  MIN_PRESENTATION_MINUTES,
+  type TimerSettings,
+  timerSettingsToSearch,
+} from "@/lib/timerSettings";
+
+// Timer settings are only used when showing the presentation; they are not
+// sent to the generator.
+type FormValues = KeywordInput & TimerSettings;
 
 const LANGUAGE_OPTIONS: { value: KeywordInput["language"]; label: string }[] = [
   { value: "english", label: "English" },
@@ -77,7 +89,7 @@ export default function KeywordForm() {
   const errorModal = useModalController();
   const submitController = useFormSubmitController();
 
-  const form = useForm<KeywordInput>({
+  const form = useForm<FormValues>({
     defaultValues: {
       keyword1: "",
       keyword2: "",
@@ -86,16 +98,19 @@ export default function KeywordForm() {
       difficulty: "medium",
       language: "english",
       slideCount: 15,
+      presentationMinutes: DEFAULT_PRESENTATION_MINUTES,
+      autoAdvance: false,
     },
   });
 
   const Field = typedField(form);
 
-  const handleSubmit = async (values: KeywordInput) => {
+  const handleSubmit = async ({ presentationMinutes, autoAdvance, ...input }: FormValues) => {
     generatingModal.open();
     try {
-      const id = await generatePresentation(values);
-      return () => navigate(`/presentation/${id}`);
+      const id = await generatePresentation(input);
+      const search = timerSettingsToSearch({ presentationMinutes, autoAdvance });
+      return () => navigate(`/presentation/${id}?${search}`);
     } catch (error) {
       console.error("Error:", error);
       setErrorMessage(
@@ -199,6 +214,36 @@ export default function KeywordForm() {
               </NumberField>
             </Field>
           </ColumnLayout>
+          <ColumnLayout m={[1, 1]}>
+            <Field
+              name="presentationMinutes"
+              rules={{
+                required: "Enter the presentation time",
+                min: {
+                  value: MIN_PRESENTATION_MINUTES,
+                  message: `A presentation takes at least ${MIN_PRESENTATION_MINUTES} minute`,
+                },
+                max: {
+                  value: MAX_PRESENTATION_MINUTES,
+                  message: `A presentation takes at most ${MAX_PRESENTATION_MINUTES} minutes`,
+                },
+              }}
+            >
+              <NumberField
+                minValue={MIN_PRESENTATION_MINUTES}
+                maxValue={MAX_PRESENTATION_MINUTES}
+                formatOptions={{ style: "unit", unit: "minute", unitDisplay: "long" }}
+                data-testid="input-presentation-minutes"
+              >
+                <Label>Presentation time</Label>
+              </NumberField>
+            </Field>
+          </ColumnLayout>
+          <Field name="autoAdvance">
+            <Checkbox data-testid="checkbox-auto-advance">
+              Advance slides automatically
+            </Checkbox>
+          </Field>
           <ActionGroup>
             <SubmitButton showFeedback={false} data-testid="button-generate">
               Generate presentation

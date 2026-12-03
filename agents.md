@@ -13,6 +13,8 @@ A web application that generates humorous PowerPoint karaoke presentations from 
 - Mix of photo slides (from Unsplash), text slides, quote slides, graph slides, and bio slide
 - Manual navigation controls (previous, next, exit)
 - Soft dissolve transition between slides (disabled with reduced-motion preference)
+- **Presentation timer**: configurable presentation time (default 10 min) with total and per-slide remaining time; escalates visually towards the end (red and pulsing from 30 s, skulls in overtime)
+- **Auto-advance** (optional): after the title slide, slides advance on their own so the closing slide is reached when time is up
 - Keyboard shortcuts (arrow keys, space, escape)
 - **Persistent presentations**: All generated presentations are saved to database
 - **Shareable links**: Each presentation gets a unique URL that can be shared
@@ -55,6 +57,7 @@ client/
       GeneratingModal.tsx - Blocking modal with spinner and rotating humorous messages
       PresentationSlide.tsx - Individual slide renderer
       PresentationControls.tsx - Navigation controls
+      PresentationTimer.tsx - Remaining-time display (total + per slide) with escalation stages
       slides/
         SlideFrame.tsx - Shared black slide frame with mittwald logo
         slides.module.css - Presentation-scale slide styling
@@ -68,6 +71,10 @@ client/
       Home.tsx - Keyword input form
       Presentation.tsx - Full-screen presentation viewer (loads from database, forces Flow dark theme)
       NotFound.tsx - 404 page
+    hooks/
+      usePresentationTimer.ts - Presentation clock, per-slide budgets, auto-advance
+    lib/
+      timerSettings.ts - Timer settings (minutes, auto-advance) as URL query parameters
 server/
   lib/
     openai.ts - OpenAI integration for narrative generation
@@ -88,7 +95,7 @@ shared/
   - Output: `{ id, title, keywords, slides[] }`
 
 ## User Flow
-1. User enters 1-3 keywords, presenter name, difficulty level, and language
+1. User enters 1-3 keywords, presenter name, difficulty level, language, slide count, presentation time and auto-advance
 2. Clicks "Generate Presentation"
 3. **Loading screen appears** with animated spinner and rotating humorous messages
 4. Backend uses OpenAI to generate complete presentation structure with coherent narrative

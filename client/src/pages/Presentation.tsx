@@ -1,5 +1,5 @@
-import { useEffect, useState, useCallback } from "react";
-import { useLocation, useRoute } from "wouter";
+import { useEffect, useMemo, useState, useCallback } from "react";
+import { useLocation, useRoute, useSearch } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import {
   Button,
@@ -13,6 +13,9 @@ import {
 import { type Slide } from "@shared/schema";
 import PresentationSlide from "@/components/PresentationSlide";
 import PresentationControls from "@/components/PresentationControls";
+import PresentationTimer from "@/components/PresentationTimer";
+import { usePresentationTimer } from "@/hooks/usePresentationTimer";
+import { timerSettingsFromSearch } from "@/lib/timerSettings";
 import styles from "./Presentation.module.css";
 
 const SLIDE_DISSOLVE_MS = 700;
@@ -72,6 +75,17 @@ export default function Presentation() {
 
   const handlePrevious = useCallback(() => goTo((current) => current - 1), [goTo]);
   const handleNext = useCallback(() => goTo((current) => current + 1), [goTo]);
+
+  const search = useSearch();
+  const timerSettings = useMemo(() => timerSettingsFromSearch(search), [search]);
+  const totalMs = timerSettings.presentationMinutes * 60_000;
+  const timer = usePresentationTimer({
+    currentSlide,
+    slideCount: slides.length,
+    totalMs,
+    autoAdvance: timerSettings.autoAdvance,
+    onAdvance: handleNext,
+  });
 
   // Unmount the outgoing slide once the incoming one has fully faded in.
   useEffect(() => {
@@ -162,6 +176,7 @@ export default function Presentation() {
           </div>
         );
       })}
+      <PresentationTimer timer={timer} totalMs={totalMs} />
       <PresentationControls
         currentSlide={currentSlide}
         totalSlides={slides.length}

@@ -118,7 +118,7 @@ export default function KeywordForm() {
     <>
       <Form form={form} onSubmit={handleSubmit} submitController={submitController}>
         <Section>
-          <Heading level={1}>PowerPoint Karaoke</Heading>
+          <Heading>Topic</Heading>
           <Text>
             Enter at least one keyword and we generate a presentation you have
             never seen before.

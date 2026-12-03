@@ -48,7 +48,7 @@ The app supports any OpenAI-compatible API by setting the base URL:
 client/
   src/
     components/
-      FocusTaskLayout.tsx - App shell (Flow "Focus Task" template): logos, content card, footer
+      FocusTaskLayout.tsx - App shell (Flow "Focus Task" template): mittwald + title lockup, content card, footer
       Footer.tsx - Two-row footer (credits, legal links); plain links on purpose, see comment in file
       KeywordForm.tsx - Flow form for keywords, presenter, difficulty, language, slide count; error modal
       GeneratingModal.tsx - Blocking modal with spinner and rotating humorous messages

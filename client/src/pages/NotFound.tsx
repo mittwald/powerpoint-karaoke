@@ -17,7 +17,7 @@ export default function NotFound() {
       <LayoutCard>
         <IllustratedMessage>
           <IconSearch />
-          <Heading level={1}>Page not found</Heading>
+          <Heading level={2}>Page not found</Heading>
           <Text>This page does not exist. Start a new presentation instead.</Text>
           <Button onPress={() => navigate("/")}>Create presentation</Button>
         </IllustratedMessage>

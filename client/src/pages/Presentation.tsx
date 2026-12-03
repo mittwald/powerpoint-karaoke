@@ -22,6 +22,7 @@ import {
 } from "@/components/TechnicalDifficulties";
 import { usePresentationTimer } from "@/hooks/usePresentationTimer";
 import { useTechnicalDifficulties } from "@/hooks/useTechnicalDifficulties";
+import { EASY_MODE_WARNING_MS } from "@/lib/technicalDifficulties";
 import { playbackSettingsFromSearch } from "@/lib/playbackSettings";
 import { getOvertimeLevel, getRainDropCount } from "@/lib/overtime";
 import styles from "./Presentation.module.css";
@@ -62,6 +63,7 @@ export default function Presentation() {
     id: string;
     title: string;
     keywords: string[];
+    difficulty?: string;
     slides: Slide[];
   }>({
     queryKey: ["/api/presentations", params?.id],
@@ -95,10 +97,12 @@ export default function Presentation() {
     onAdvance: handleNext,
   });
   const overtimeLevel = getOvertimeLevel(timer.totalRemainingMs);
-  const technicalDifficulty = useTechnicalDifficulties(
-    settings.technicalDifficulties,
-    timer.isRunning,
-  );
+  const technicalDifficulty = useTechnicalDifficulties({
+    enabled: settings.technicalDifficulties,
+    isRunning: timer.isRunning,
+    // Easy mode gets a heads-up before each difficulty.
+    warningMs: data?.difficulty === "easy" ? EASY_MODE_WARNING_MS : 0,
+  });
 
   // Unmount the outgoing slide once the incoming one has fully faded in.
   useEffect(() => {

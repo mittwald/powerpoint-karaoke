@@ -31,11 +31,13 @@ export function TechnicalDifficultyScreen({
   active,
   children,
 }: PropsWithChildren<DifficultyProps>) {
-  const seed = active?.seed ?? 0;
+  // An announced (warning) difficulty does not touch the slide yet.
+  const current = active?.phase === "active" ? active : null;
+  const seed = current?.seed ?? 0;
   return (
     <div
       className={styles.screen}
-      data-difficulty={active?.difficulty.id}
+      data-difficulty={current?.difficulty.id}
       style={
         {
           "--zoom-x": `${15 + seed * 70}%`,
@@ -50,7 +52,7 @@ export function TechnicalDifficultyScreen({
 
 /** Extra elements for difficulties that need more than a CSS effect. */
 export function TechnicalDifficultyOverlay({ active }: DifficultyProps) {
-  if (!active) return null;
+  if (!active || active.phase !== "active") return null;
   const { difficulty, seed, durationMs, remainingMs } = active;
   const progress = 1 - remainingMs / durationMs;
 
@@ -123,15 +125,27 @@ export function TechnicalDifficultyOverlay({ active }: DifficultyProps) {
   }
 }
 
-/** Status pill, styled like the timer, with the remaining duration. */
+/**
+ * Status pill, styled like the timer: announces an upcoming difficulty (easy
+ * mode) and counts down the remaining duration of the current one.
+ */
 export function TechnicalDifficultyPill({ active }: DifficultyProps) {
   if (!active) return null;
+  const isWarning = active.phase === "warning";
   return (
-    <div className={styles.pill} role="status" data-testid="technical-difficulty">
+    <div
+      className={styles.pill}
+      data-phase={active.phase}
+      role="status"
+      data-testid="technical-difficulty"
+    >
       <span className={styles.pillIcon} aria-hidden>
         ⚠️
       </span>
-      <span>{active.difficulty.label}</span>
+      <span>
+        {isWarning && <span className={styles.pillPrefix}>Incoming: </span>}
+        {active.difficulty.label}
+      </span>
       <span className={styles.pillTime}>{Math.ceil(active.remainingMs / 1000)}s</span>
     </div>
   );

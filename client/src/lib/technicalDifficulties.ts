@@ -39,3 +39,6 @@ export function pickDifficulty(previous: TechnicalDifficultyId | null): Technica
   const candidates = TECHNICAL_DIFFICULTIES.filter((d) => d.id !== previous);
   return candidates[Math.floor(Math.random() * candidates.length)];
 }
+
+/** In easy mode, each difficulty is announced this long before it starts. */
+export const EASY_MODE_WARNING_MS = 3_000;

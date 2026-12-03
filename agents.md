@@ -15,7 +15,7 @@ A web application that generates humorous PowerPoint karaoke presentations from 
 - Soft dissolve transition between slides (disabled with reduced-motion preference)
 - **Presentation timer**: configurable presentation time (default 10 min) with total and per-slide remaining time; escalates visually towards the end (red and pulsing from 30 s); overtime escalates in four levels (glitching digits, snarky messages, heartbeat vignette, Comic Sans, seasick slides, roaming timer) while skulls and other debris rain down, from a single skull to a full downpour after one minute
 - **Auto-advance** (optional): after the title slide, slides advance on their own so the closing slide is reached when time is up
-- **Technical difficulties** (optional): while the presentation runs, random fake problems hit the slide every 20-50 s for 3-5 s (no signal, upside-down, spinning, video glitch, blue screen, keystone, dying lamp, buffering, leaked speaker notes, …), announced by a countdown pill above the slide counter
+- **Technical difficulties** (optional): while the presentation runs, random fake problems hit the slide every 20-50 s for 3-5 s (no signal, upside-down, spinning, video glitch, blue screen, keystone, dying lamp, buffering, leaked speaker notes, …), announced by a countdown pill above the slide counter; on easy absurdity level, the pill warns 3 s before each difficulty starts
 - Keyboard shortcuts (arrow keys, space, escape)
 - **Persistent presentations**: All generated presentations are saved to database
 - **Shareable links**: Each presentation gets a unique URL that can be shared
@@ -98,7 +98,7 @@ shared/
   - Output: `{ id, title, keywords, slides[] }`
   - Saves presentation to database with unique UUID
 - `GET /api/presentations/:id` - Retrieve saved presentation by ID
-  - Output: `{ id, title, keywords, slides[] }`
+  - Output: `{ id, title, keywords, difficulty, slides[] }`
 
 ## User Flow
 1. User enters 1-3 keywords, presenter name, difficulty level, language, slide count, presentation time, auto-advance and technical difficulties

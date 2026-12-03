@@ -1,13 +1,17 @@
 import type { CSSProperties } from "react";
 import type { PresentationTimerState } from "@/hooks/usePresentationTimer";
+import {
+  getOvertimeLevel,
+  getOvertimeMessage,
+  getOvertimeMessageKey,
+  getSkullCount,
+} from "@/lib/overtime";
 import styles from "./PresentationTimer.module.css";
 
 const CRITICAL_MS = 30_000;
 const WARNING_MS = 60_000;
 /** The timer starts escalating this long before the end (or at half time). */
 const MAX_RAMP_MS = 3 * 60_000;
-const SKULL_INTERVAL_MS = 15_000;
-const MAX_SKULLS = 40;
 
 type Stage = "calm" | "notice" | "warning" | "critical" | "overtime";
 
@@ -40,10 +44,9 @@ export default function PresentationTimer({ timer, totalMs }: PresentationTimerP
   const intensity = Math.min(1, Math.max(0, 1 - totalRemainingMs / rampMs));
   const stage = getStage(totalRemainingMs, intensity);
 
-  const skullCount =
-    totalRemainingMs < 0
-      ? Math.min(MAX_SKULLS, 1 + Math.floor(-totalRemainingMs / SKULL_INTERVAL_MS))
-      : 0;
+  const overtimeLevel = getOvertimeLevel(totalRemainingMs);
+  const skullCount = getSkullCount(totalRemainingMs);
+  const overtimeMessage = getOvertimeMessage(totalRemainingMs);
 
   const slideFraction =
     slideBudgetMs && slideRemainingMs !== null
@@ -54,12 +57,17 @@ export default function PresentationTimer({ timer, totalMs }: PresentationTimerP
     <div
       className={styles.timer}
       data-stage={stage}
+      data-level={overtimeLevel || undefined}
       style={{ "--intensity": intensity } as CSSProperties}
       role="timer"
       aria-label="Remaining presentation time"
       data-testid="presentation-timer"
     >
-      <div className={styles.total} data-testid="timer-total">
+      <div
+        className={styles.total}
+        data-text={formatTime(totalRemainingMs)}
+        data-testid="timer-total"
+      >
         {formatTime(totalRemainingMs)}
       </div>
 
@@ -87,6 +95,16 @@ export default function PresentationTimer({ timer, totalMs }: PresentationTimerP
               💀
             </span>
           ))}
+        </div>
+      )}
+
+      {overtimeMessage && (
+        <div
+          key={getOvertimeMessageKey(totalRemainingMs)}
+          className={styles.message}
+          data-testid="timer-message"
+        >
+          {overtimeMessage}
         </div>
       )}
     </div>

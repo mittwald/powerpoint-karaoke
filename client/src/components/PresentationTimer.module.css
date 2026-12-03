@@ -6,7 +6,8 @@
  *   notice    grows and warms up towards amber
  *   warning   (last minute) amber
  *   critical  (last 30 s) red and pulsing obnoxiously
- *   overtime  red, pulsing and shaking, collecting skulls
+ *   overtime  red, pulsing, shaking and glitching, collecting skulls and
+ *             escalating through levels 1–4 (bigger, Comic Sans, roaming)
  */
 .timer {
   --intensity: 0;
@@ -127,10 +128,156 @@
   text-decoration: underline wavy;
 }
 
+/* --- Overtime levels (data-level, see lib/overtime.ts) ------------------- */
+
 .timer[data-stage="overtime"] {
+  --level-scale: 1.6;
   animation:
-    obnoxious-pulse 450ms ease-in-out infinite,
+    overtime-pulse 450ms ease-in-out infinite,
     shake 300ms linear infinite;
+}
+
+.timer[data-level="2"] {
+  --level-scale: 1.85;
+}
+
+/* Level 3: it is now a Comic Sans situation. */
+.timer[data-level="3"],
+.timer[data-level="4"] {
+  font-family: "Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive;
+}
+
+.timer[data-level="3"] {
+  --level-scale: 2.05;
+}
+
+/* Level 4: the timer breaks out of its corner and roams the slide. */
+.timer[data-level="4"] {
+  --level-scale: 2.25;
+  animation:
+    overtime-pulse 380ms ease-in-out infinite,
+    shake 220ms linear infinite,
+    wander 16s ease-in-out infinite;
+}
+
+@keyframes overtime-pulse {
+  0%,
+  100% {
+    transform: scale(var(--level-scale));
+    box-shadow: 0 0 0 0 rgb(220 38 38 / 0.9);
+  }
+  50% {
+    transform: scale(calc(var(--level-scale) * 1.15));
+    box-shadow: 0 0 3rem 1.5rem rgb(220 38 38 / 0.65);
+  }
+}
+
+@keyframes wander {
+  0%,
+  100% {
+    top: var(--size-px--m);
+    left: var(--size-px--m);
+  }
+  20% {
+    top: 8vh;
+    left: 52vw;
+  }
+  45% {
+    top: 40vh;
+    left: 40vw;
+  }
+  70% {
+    top: 28vh;
+    left: 6vw;
+  }
+}
+
+/* Glitching digits: offset copies flicker through random slices. */
+.timer[data-stage="overtime"] .total {
+  position: relative;
+}
+
+.timer[data-stage="overtime"] .total::before,
+.timer[data-stage="overtime"] .total::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.timer[data-stage="overtime"] .total::before {
+  color: #22d3ee;
+  animation: glitch-a 900ms steps(1) infinite;
+}
+
+.timer[data-stage="overtime"] .total::after {
+  color: #facc15;
+  animation: glitch-b 650ms steps(1) infinite;
+}
+
+@keyframes glitch-a {
+  0% {
+    clip-path: inset(0 0 70% 0);
+    translate: -4px 0;
+  }
+  20% {
+    clip-path: inset(45% 0 30% 0);
+    translate: 4px 0;
+  }
+  40% {
+    clip-path: inset(80% 0 0 0);
+    translate: -2px 0;
+  }
+  60% {
+    clip-path: inset(15% 0 55% 0);
+    translate: 3px 0;
+  }
+  80%,
+  100% {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+@keyframes glitch-b {
+  0% {
+    clip-path: inset(60% 0 10% 0);
+    translate: 3px 0;
+  }
+  25% {
+    clip-path: inset(0 0 100% 0);
+  }
+  50% {
+    clip-path: inset(25% 0 50% 0);
+    translate: -3px 0;
+  }
+  75%,
+  100% {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+/* Rotating snark below the skulls. */
+.message {
+  max-width: 12rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.25;
+  animation: message-in 350ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.timer[data-level="4"] .message {
+  text-transform: uppercase;
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.8) rotate(-4deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes obnoxious-pulse {
@@ -189,9 +336,18 @@
   .timer,
   .timer[data-stage="critical"],
   .timer[data-stage="overtime"],
-  .skull {
+  .timer[data-level="4"],
+  .timer[data-stage="overtime"] .total::before,
+  .timer[data-stage="overtime"] .total::after,
+  .skull,
+  .message {
     animation: none;
     transition: none;
+  }
+
+  .timer[data-stage="overtime"] .total::before,
+  .timer[data-stage="overtime"] .total::after {
+    content: none;
   }
 
   .timer[data-stage="critical"],

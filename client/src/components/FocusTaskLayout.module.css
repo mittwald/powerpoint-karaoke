@@ -1,0 +1,39 @@
+.page {
+  min-height: 100dvh;
+  background: var(--texture--grain), var(--background-gradient--color);
+  background-blend-mode: overlay, normal;
+}
+
+.center {
+  width: 100%;
+  max-width: 48rem;
+}
+
+/*
+ * The logos take the highlight color through a CSS mask, so they follow the
+ * theme (dark on light, light on dark).
+ */
+.logo {
+  height: 3rem;
+  max-width: 100%;
+  background: var(--text--highlight-color--default);
+}
+
+.mittwald {
+  aspect-ratio: 2082 / 386;
+  mask: url("@assets/mittwald_logo.svg") no-repeat center / contain;
+  -webkit-mask: url("@assets/mittwald_logo.svg") no-repeat center / contain;
+}
+
+.t3con {
+  aspect-ratio: 903 / 275;
+  mask: url("@assets/t3con.png") no-repeat center / contain;
+  -webkit-mask: url("@assets/t3con.png") no-repeat center / contain;
+}
+
+/* The generous page padding is too much for a narrow screen. */
+@media (max-width: 768px) {
+  .page {
+    padding-inline: var(--size-px--m);
+  }
+}

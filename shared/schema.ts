@@ -5,6 +5,8 @@ import { createInsertSchema } from "drizzle-zod";
 
 export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
 export const LANGUAGES = ["english", "german", "plattdeutsch", "bairisch", "ruhrpott", "scottish"] as const;
+export const MIN_SLIDE_COUNT = 5;
+export const MAX_SLIDE_COUNT = 30;
 
 export const difficultySchema = z.enum(DIFFICULTIES);
 export const languageSchema = z.enum(LANGUAGES);
@@ -16,7 +18,8 @@ export const keywordInputSchema = z.object({
   presenterName: z.string().min(1, "Presenter name is required"),
   difficulty: difficultySchema,
   language: languageSchema.default("english"),
-  slideCount: z.string().default("15"),
+  // Coerced so that older clients sending the count as a string keep working.
+  slideCount: z.coerce.number().int().min(MIN_SLIDE_COUNT).max(MAX_SLIDE_COUNT).default(15),
 });
 
 export type KeywordInput = z.infer<typeof keywordInputSchema>;

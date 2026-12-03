@@ -1,5 +1,13 @@
-import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import {
+  Button,
+  Flex,
+  IconChevronLeft,
+  IconChevronRight,
+  IconClose,
+  Separator,
+  Text,
+} from "@mittwald/flow-react-components";
+import styles from "./PresentationControls.module.css";
 
 interface PresentationControlsProps {
   currentSlide: number;
@@ -18,41 +26,54 @@ export default function PresentationControls({
 }: PresentationControlsProps) {
   return (
     <>
-      <div className="fixed bottom-4 left-4 backdrop-blur-lg bg-background/80 rounded-full px-4 py-2 text-sm font-medium text-foreground shadow-lg border border-border">
-        <span data-testid="text-slide-counter">
+      <Flex
+        align="center"
+        paddingInline="m"
+        paddingBlock="s"
+        className={`${styles.bar} ${styles.counter}`}
+      >
+        <Text color="light-static" data-testid="text-slide-counter">
           {currentSlide + 1} / {totalSlides}
-        </span>
-      </div>
+        </Text>
+      </Flex>
 
-      <div className="fixed bottom-4 right-4 flex items-center gap-2 backdrop-blur-lg bg-background/80 rounded-full p-3 shadow-lg border border-border">
+      <Flex
+        align="center"
+        gap="xs"
+        padding="xs"
+        className={`${styles.bar} ${styles.navigation}`}
+      >
         <Button
+          aria-label="Previous slide"
+          variant="plain"
+          color="light-static"
+          onPress={onPrevious}
+          isDisabled={currentSlide === 0}
           data-testid="button-previous"
-          size="icon"
-          variant="ghost"
-          onClick={onPrevious}
-          disabled={currentSlide === 0}
         >
-          <ChevronLeft className="h-5 w-5" />
+          <IconChevronLeft />
         </Button>
         <Button
+          aria-label="Next slide"
+          variant="plain"
+          color="light-static"
+          onPress={onNext}
+          isDisabled={currentSlide === totalSlides - 1}
           data-testid="button-next"
-          size="icon"
-          variant="ghost"
-          onClick={onNext}
-          disabled={currentSlide === totalSlides - 1}
         >
-          <ChevronRight className="h-5 w-5" />
+          <IconChevronRight />
         </Button>
-        <div className="w-px h-6 bg-border mx-1" />
+        <Separator orientation="vertical" className={styles.separator} />
         <Button
+          aria-label="Exit presentation"
+          variant="plain"
+          color="light-static"
+          onPress={onExit}
           data-testid="button-exit"
-          size="icon"
-          variant="ghost"
-          onClick={onExit}
         >
-          <X className="h-5 w-5" />
+          <IconClose />
         </Button>
-      </div>
+      </Flex>
     </>
   );
 }

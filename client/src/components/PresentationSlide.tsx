@@ -8,12 +8,9 @@ import TextSlide from "./slides/TextSlide";
 
 interface PresentationSlideProps {
   slide: Slide;
-  isActive: boolean;
 }
 
-export default function PresentationSlide({ slide, isActive }: PresentationSlideProps) {
-  if (!isActive) return null;
-
+export default function PresentationSlide({ slide }: PresentationSlideProps) {
   if (slide.type === "title") {
     return <TitleSlide content={slide.content} />;
   }
@@ -23,18 +20,26 @@ export default function PresentationSlide({ slide, isActive }: PresentationSlide
   }
 
   if (slide.type === "photo" && slide.imageUrl) {
-    return <PhotoSlide 
-      content={slide.content} 
-      imageUrl={slide.imageUrl}
-      photoAuthorName={slide.photoAuthorName}
-      photoAuthorUsername={slide.photoAuthorUsername}
-      photoAuthorUrl={slide.photoAuthorUrl}
-      photoUrl={slide.photoUrl}
-    />;
+    return (
+      <PhotoSlide
+        content={slide.content}
+        imageUrl={slide.imageUrl}
+        photoAuthorName={slide.photoAuthorName}
+        photoAuthorUsername={slide.photoAuthorUsername}
+        photoAuthorUrl={slide.photoAuthorUrl}
+        photoUrl={slide.photoUrl}
+      />
+    );
   }
 
   if (slide.type === "graph" && slide.graphData && slide.graphData.length > 0) {
-    return <GraphSlide content={slide.content} graphTitle={slide.graphTitle} graphData={slide.graphData} />;
+    return (
+      <GraphSlide
+        content={slide.content}
+        graphTitle={slide.graphTitle}
+        graphData={slide.graphData}
+      />
+    );
   }
 
   if (slide.type === "quote" && slide.quote) {

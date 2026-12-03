@@ -8,6 +8,7 @@ import {
   Checkbox,
   ColumnLayout,
   Content,
+  Flex,
   Heading,
   IconDanger,
   IllustratedMessage,
@@ -15,8 +16,6 @@ import {
   Modal,
   NumberField,
   Option,
-  RadioButton,
-  RadioGroup,
   Section,
   Select,
   Text,
@@ -61,9 +60,9 @@ const DIFFICULTY_OPTIONS: {
   label: string;
   description: string;
 }[] = [
-  { value: "easy", label: "Easy", description: "Slightly amusing" },
-  { value: "medium", label: "Medium", description: "Moderately absurd" },
-  { value: "hard", label: "Hard", description: "Completely ridiculous" },
+  { value: "easy", label: "Easy", description: "amusing" },
+  { value: "medium", label: "Medium", description: "absurd" },
+  { value: "hard", label: "Hard", description: "ridiculous" },
 ];
 
 async function generatePresentation(values: KeywordInput): Promise<string> {
@@ -134,10 +133,6 @@ export default function KeywordForm() {
       <Form form={form} onSubmit={handleSubmit} submitController={submitController}>
         <Section>
           <Heading>Topic</Heading>
-          <Text>
-            Enter at least one keyword and we generate a presentation you have
-            never seen before.
-          </Text>
           <ColumnLayout m={[1, 1, 1]}>
             <Field
               name="keyword1"
@@ -158,35 +153,36 @@ export default function KeywordForm() {
               </TextField>
             </Field>
           </ColumnLayout>
-          <Field
-            name="presenterName"
-            rules={{ required: "Enter the name of the presenter" }}
-          >
-            <TextField placeholder="e.g. Prof. Dr. Luisa Faßbender" data-testid="input-presenter-name">
-              <Label>Presenter name</Label>
-            </TextField>
-          </Field>
-        </Section>
-        <Section>
-          <Heading>Settings</Heading>
-          <Field name="difficulty" rules={{ required: "Choose an absurdity level" }}>
-            <RadioGroup m={[1, 1, 1]} data-testid="select-difficulty">
-              <Label>Absurdity level</Label>
-              {DIFFICULTY_OPTIONS.map((option) => (
-                <RadioButton key={option.value} value={option.value}>
-                  <Text>{option.label}</Text>
-                  <Content>{option.description}</Content>
-                </RadioButton>
-              ))}
-            </RadioGroup>
-          </Field>
-          <ColumnLayout m={[1, 1]}>
+          <ColumnLayout m={[2, 1]}>
+            <Field
+              name="presenterName"
+              rules={{ required: "Enter the name of the presenter" }}
+            >
+              <TextField placeholder="e.g. Prof. Dr. Luisa Faßbender" data-testid="input-presenter-name">
+                <Label>Presenter name</Label>
+              </TextField>
+            </Field>
             <Field name="language" rules={{ required: "Choose a language" }}>
               <Select data-testid="select-language">
                 <Label>Language</Label>
                 {LANGUAGE_OPTIONS.map((option) => (
                   <Option key={option.value} value={option.value}>
                     {option.label}
+                  </Option>
+                ))}
+              </Select>
+            </Field>
+          </ColumnLayout>
+        </Section>
+        <Section>
+          <Heading>Settings</Heading>
+          <ColumnLayout m={[1, 1, 1]}>
+            <Field name="difficulty" rules={{ required: "Choose an absurdity level" }}>
+              <Select data-testid="select-difficulty">
+                <Label>Absurdity level</Label>
+                {DIFFICULTY_OPTIONS.map((option) => (
+                  <Option key={option.value} value={option.value}>
+                    {`${option.label} (${option.description})`}
                   </Option>
                 ))}
               </Select>
@@ -213,8 +209,6 @@ export default function KeywordForm() {
                 <Label>Number of slides</Label>
               </NumberField>
             </Field>
-          </ColumnLayout>
-          <ColumnLayout m={[1, 1]}>
             <Field
               name="presentationMinutes"
               rules={{
@@ -239,16 +233,16 @@ export default function KeywordForm() {
               </NumberField>
             </Field>
           </ColumnLayout>
-          <Field name="autoAdvance">
-            <Checkbox data-testid="checkbox-auto-advance">
-              Advance slides automatically
-            </Checkbox>
-          </Field>
-          <ActionGroup>
+          <Flex align="center" justify="space-between" wrap="wrap" gap="m">
+            <Field name="autoAdvance">
+              <Checkbox data-testid="checkbox-auto-advance">
+                Advance slides automatically
+              </Checkbox>
+            </Field>
             <SubmitButton showFeedback={false} data-testid="button-generate">
               Generate presentation
             </SubmitButton>
-          </ActionGroup>
+          </Flex>
         </Section>
       </Form>
 

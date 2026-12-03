@@ -1,15 +1,51 @@
 import { useEffect, useState, useCallback } from "react";
-import { useRoute } from "wouter";
+import { useLocation, useRoute } from "wouter";
 import { useQuery } from "@tanstack/react-query";
+import {
+  Button,
+  Flex,
+  Heading,
+  IconDanger,
+  IllustratedMessage,
+  LoadingSpinner,
+  Text,
+} from "@mittwald/flow-react-components";
 import { type Slide } from "@shared/schema";
 import PresentationSlide from "@/components/PresentationSlide";
 import PresentationControls from "@/components/PresentationControls";
-import { useLocation } from "wouter";
+import styles from "./Presentation.module.css";
+
+const SLIDE_DISSOLVE_MS = 700;
+
+/**
+ * Slides are always black, so Flow components on top of them (controls,
+ * chart axes, messages) have to render in the dark theme. Flow reads the
+ * theme from `data-theme` on the root element.
+ */
+function useDarkTheme() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const previous = root.getAttribute("data-theme");
+    root.setAttribute("data-theme", "dark");
+    return () => {
+      if (previous === null) {
+        root.removeAttribute("data-theme");
+      } else {
+        root.setAttribute("data-theme", previous);
+      }
+    };
+  }, []);
+}
 
 export default function Presentation() {
   const [, params] = useRoute("/presentation/:id");
-  const [, setLocation] = useLocation();
-  const [currentSlide, setCurrentSlide] = useState(0);
+  const [, navigate] = useLocation();
+  // `previous` is the slide being dissolved away; it stays mounted underneath
+  // the incoming slide until the fade-in has finished.
+  const [{ current: currentSlide, previous: previousSlide }, setNavigation] =
+    useState<{ current: number; previous: number | null }>({ current: 0, previous: null });
+
+  useDarkTheme();
 
   const { data, isLoading, error } = useQuery<{
     id: string;
@@ -23,19 +59,42 @@ export default function Presentation() {
 
   const slides = data?.slides || [];
 
-  const handlePrevious = useCallback(() => {
-    if (slides.length === 0) return;
-    setCurrentSlide(prev => Math.max(0, prev - 1));
-  }, [slides.length]);
+  const goTo = useCallback(
+    (getTarget: (current: number) => number) => {
+      if (slides.length === 0) return;
+      setNavigation((nav) => {
+        const target = Math.min(slides.length - 1, Math.max(0, getTarget(nav.current)));
+        return target === nav.current ? nav : { current: target, previous: nav.current };
+      });
+    },
+    [slides.length],
+  );
 
-  const handleNext = useCallback(() => {
-    if (slides.length === 0) return;
-    setCurrentSlide(prev => Math.min(slides.length - 1, prev + 1));
-  }, [slides.length]);
+  const handlePrevious = useCallback(() => goTo((current) => current - 1), [goTo]);
+  const handleNext = useCallback(() => goTo((current) => current + 1), [goTo]);
+
+  // Unmount the outgoing slide once the incoming one has fully faded in.
+  useEffect(() => {
+    if (previousSlide === null) return;
+    const timeout = setTimeout(
+      () => setNavigation((nav) => ({ ...nav, previous: null })),
+      SLIDE_DISSOLVE_MS,
+    );
+    return () => clearTimeout(timeout);
+  }, [currentSlide, previousSlide]);
+
+  // Preload all photos so a photo slide never dissolves in before its image.
+  useEffect(() => {
+    for (const slide of slides) {
+      if (slide.type === "photo" && slide.imageUrl) {
+        new Image().src = slide.imageUrl;
+      }
+    }
+  }, [slides]);
 
   const handleExit = useCallback(() => {
-    setLocation("/");
-  }, [setLocation]);
+    navigate("/");
+  }, [navigate]);
 
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
@@ -60,47 +119,56 @@ export default function Presentation() {
 
   if (isLoading) {
     return (
-      <div className="fixed inset-0 w-screen h-screen bg-black flex items-center justify-center">
-        <div className="text-white text-2xl">Loading presentation...</div>
-      </div>
+      <Flex justify="center" align="center" className={styles.stage}>
+        <LoadingSpinner aria-label="Loading presentation" />
+      </Flex>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="fixed inset-0 w-screen h-screen bg-black flex items-center justify-center">
-        <div className="text-white text-center space-y-4">
-          <div className="text-2xl">Presentation not found</div>
-          <button
-            onClick={() => setLocation("/")}
-            className="px-6 py-3 bg-primary text-primary-foreground rounded-md hover-elevate active-elevate-2"
-            data-testid="button-go-home"
-          >
-            Go Home
-          </button>
-        </div>
-      </div>
+      <Flex justify="center" align="center" className={styles.stage}>
+        <IllustratedMessage color="danger">
+          <IconDanger />
+          <Heading level={1}>Presentation not found</Heading>
+          <Text>
+            This presentation does not exist or could not be loaded. Create a
+            new one instead.
+          </Text>
+          <Button onPress={handleExit} data-testid="button-go-home">
+            Create presentation
+          </Button>
+        </IllustratedMessage>
+      </Flex>
     );
   }
 
   return (
-    <div className="fixed inset-0 w-screen h-screen bg-background overflow-hidden">
-      <div className="relative w-full h-full">
-        {slides.map((slide, index) => (
-          <PresentationSlide
+    <div className={styles.stage}>
+      {/* One keyed list, so the outgoing slide keeps its component instance
+          instead of remounting (which would e.g. restart chart animations). */}
+      {[previousSlide, currentSlide].map((index) => {
+        if (index === null || !slides[index]) return null;
+        const isEntering = index === currentSlide;
+        return (
+          <div
             key={index}
-            slide={slide}
-            isActive={index === currentSlide}
-          />
-        ))}
-        <PresentationControls
-          currentSlide={currentSlide}
-          totalSlides={slides.length}
-          onPrevious={handlePrevious}
-          onNext={handleNext}
-          onExit={handleExit}
-        />
-      </div>
+            className={isEntering ? `${styles.slideLayer} ${styles.entering}` : styles.slideLayer}
+            style={isEntering ? { animationDuration: `${SLIDE_DISSOLVE_MS}ms` } : undefined}
+            aria-hidden={!isEntering}
+            inert={!isEntering}
+          >
+            <PresentationSlide slide={slides[index]} />
+          </div>
+        );
+      })}
+      <PresentationControls
+        currentSlide={currentSlide}
+        totalSlides={slides.length}
+        onPrevious={handlePrevious}
+        onNext={handleNext}
+        onExit={handleExit}
+      />
     </div>
   );
 }

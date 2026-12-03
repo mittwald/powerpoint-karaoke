@@ -54,7 +54,7 @@ export async function registerRoutes(app: Express, fallbackPhotos: PhotoWithAttr
           keywords,
           difficulty,
           language,
-          parseInt(slideCount, 10),
+          slideCount,
       );
 
       // Initialize slides array

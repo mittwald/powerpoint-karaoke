@@ -1,4 +1,6 @@
-import mittwaldLogo from "@assets/mittwald_logo.svg";
+import { Flex, Link, Text } from "@mittwald/flow-react-components";
+import SlideFrame from "./SlideFrame";
+import styles from "./slides.module.css";
 
 interface PhotoSlideProps {
   content: string;
@@ -9,60 +11,46 @@ interface PhotoSlideProps {
   photoUrl?: string;
 }
 
-export default function PhotoSlide({ 
-  content, 
-  imageUrl, 
-  photoAuthorName, 
+export default function PhotoSlide({
+  content,
+  imageUrl,
+  photoAuthorName,
   photoAuthorUrl,
-  photoUrl 
+  photoUrl,
 }: PhotoSlideProps) {
   return (
-    <div className="absolute inset-0 w-full h-full">
-      <img
-        src={imageUrl}
-        alt={content}
-        className="w-full h-full object-cover"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-      
-      <div className="absolute top-4 right-4 md:top-8 md:right-8">
-        <img
-          src={mittwaldLogo}
-          alt="mittwald"
-          className="h-8 md:h-12 w-auto opacity-90"
-        />
-      </div>
-      
+    <SlideFrame className={styles.photoSlide}>
+      <img src={imageUrl} alt={content} className={styles.photo} />
+      <div className={styles.photoShade} aria-hidden />
+
       {photoAuthorName && (
-        <div className="absolute bottom-4 left-28 text-white/90 text-sm flex items-center gap-2 bg-black/30 backdrop-blur-sm px-3 py-2 rounded">
-          <span>Photo by</span>
-          {photoAuthorUrl ? (
-            <a 
-              href={photoAuthorUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline hover:text-white transition-colors"
-            >
-              {photoAuthorName}
-            </a>
-          ) : (
-            <span className="font-medium">{photoAuthorName}</span>
-          )}
-          <span>on</span>
-          {photoUrl ? (
-            <a 
-              href={photoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline hover:text-white transition-colors"
-            >
-              Unsplash
-            </a>
-          ) : (
-            <span className="font-medium">Unsplash</span>
-          )}
-        </div>
+        <Flex
+          align="center"
+          gap="xs"
+          paddingInline="s"
+          paddingBlock="xs"
+          className={styles.attribution}
+        >
+          <Text color="light-static">
+            Photo by{" "}
+            {photoAuthorUrl ? (
+              <Link href={photoAuthorUrl} target="_blank" color="light-static">
+                {photoAuthorName}
+              </Link>
+            ) : (
+              <strong>{photoAuthorName}</strong>
+            )}{" "}
+            on{" "}
+            {photoUrl ? (
+              <Link href={photoUrl} target="_blank" color="light-static">
+                Unsplash
+              </Link>
+            ) : (
+              "Unsplash"
+            )}
+          </Text>
+        </Flex>
       )}
-    </div>
+    </SlideFrame>
   );
 }

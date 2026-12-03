@@ -1,0 +1,71 @@
+.page {
+  min-height: 100dvh;
+  background: var(--texture--grain), var(--background-gradient--color);
+  background-blend-mode: overlay, normal;
+}
+
+.center {
+  width: 100%;
+  max-width: 48rem;
+}
+
+/*
+ * Product lockup: mittwald wordmark | app title. Logo, divider and title all
+ * use the highlight color, so the lockup follows the theme (dark on light,
+ * light on dark).
+ */
+.lockup {
+  column-gap: var(--size-px--l);
+  color: var(--text--highlight-color--default);
+}
+
+.logo {
+  height: 2.75rem;
+  aspect-ratio: 2082 / 386;
+  flex-shrink: 0;
+  background: currentColor;
+  mask: url("@assets/mittwald_logo.svg") no-repeat center / contain;
+  -webkit-mask: url("@assets/mittwald_logo.svg") no-repeat center / contain;
+}
+
+.divider {
+  align-self: stretch;
+  width: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.3;
+}
+
+.title {
+  color: inherit;
+  white-space: nowrap;
+}
+
+/* Stack the lockup on narrow screens: logo above, title below. */
+@media (max-width: 640px) {
+  .lockup {
+    flex-direction: column;
+    row-gap: var(--size-px--s);
+  }
+
+  .logo {
+    height: 2.25rem;
+  }
+
+  .divider {
+    display: none;
+  }
+
+  /* Flow's xxl heading wraps here; keep the title on one line instead. */
+  .title {
+    font-size: 1.75rem;
+    text-align: center;
+  }
+}
+
+/* The generous page padding is too much for a narrow screen. */
+@media (max-width: 768px) {
+  .page {
+    padding-inline: var(--size-px--m);
+  }
+}

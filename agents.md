@@ -12,13 +12,14 @@ A web application that generates humorous PowerPoint karaoke presentations from 
 - Full-screen presentation mode
 - Mix of photo slides (from Unsplash), text slides, quote slides, graph slides, and bio slide
 - Manual navigation controls (previous, next, exit)
+- Soft dissolve transition between slides (disabled with reduced-motion preference)
 - Keyboard shortcuts (arrow keys, space, escape)
 - **Persistent presentations**: All generated presentations are saved to database
 - **Shareable links**: Each presentation gets a unique URL that can be shared
 - Thank you slide at the end
 
 ## Tech Stack
-- **Frontend**: React, TypeScript, Tailwind CSS, Shadcn UI, Wouter (routing), TanStack Query
+- **Frontend**: React 19, TypeScript, mittwald Flow (`@mittwald/flow-react-components`) with react-hook-form, CSS modules, Wouter (routing), TanStack Query
 - **Backend**: Express.js, Node.js, Drizzle ORM
 - **Database**: PostgreSQL (standard client - compatible with any PostgreSQL database)
 - **APIs**: OpenAI (gpt-oss-120b via mittwald AI hosting), Unsplash
@@ -48,20 +49,25 @@ The app supports any OpenAI-compatible API by setting the base URL:
 client/
   src/
     components/
-      KeywordInput.tsx - Form for entering keywords, language, and difficulty
-      LoadingScreen.tsx - Humorous loading overlay with rotating messages
+      FocusTaskLayout.tsx - App shell (Flow "Focus Task" template): mittwald + title lockup, content card, footer
+      Footer.tsx - Two-row footer (credits, legal links); plain links on purpose, see comment in file
+      KeywordForm.tsx - Flow form for keywords, presenter, difficulty, language, slide count; error modal
+      GeneratingModal.tsx - Blocking modal with spinner and rotating humorous messages
       PresentationSlide.tsx - Individual slide renderer
       PresentationControls.tsx - Navigation controls
       slides/
+        SlideFrame.tsx - Shared black slide frame with mittwald logo
+        slides.module.css - Presentation-scale slide styling
         TitleSlide.tsx - Title slide with branding
         BioSlide.tsx - Presenter biography slide
         PhotoSlide.tsx - Photo slides with Unsplash attribution
         TextSlide.tsx - Text statement slides
         QuoteSlide.tsx - Fake expert quote slides
-        GraphSlide.tsx - Bar chart slides
+        GraphSlide.tsx - Bar chart slides (Flow CartesianChart)
     pages/
       Home.tsx - Keyword input form
-      Presentation.tsx - Full-screen presentation viewer (loads from database)
+      Presentation.tsx - Full-screen presentation viewer (loads from database, forces Flow dark theme)
+      NotFound.tsx - 404 page
 server/
   lib/
     openai.ts - OpenAI integration for narrative generation
@@ -93,7 +99,7 @@ shared/
 9. User can navigate manually or use keyboard shortcuts
 10. **Shareable**: User can copy URL to share presentation with anyone
 11. Presentations persist indefinitely in database
-12. **Error handling**: If generation fails, loading screen dismisses, form data is preserved, and error toast appears
+12. **Error handling**: If generation fails, the loading modal closes, form data is preserved, and an error modal offers "Try again"
 
 ## Development Notes
 - **Narrative Generation**: LLM creates entire 13-slide story structure at once for coherence
@@ -121,3 +127,25 @@ shared/
     -e UNSPLASH_ACCESS_KEY=xxx \
     powerpoint-karaoke
   ```
+
+## UI with Flow
+
+Before you build or change UI with Flow:
+
+1. Read the USAGE.md of the Flow package listed in package.json:
+   - `@mittwald/flow-react-components` (application):
+     node_modules/@mittwald/flow-react-components/USAGE.md
+   - `@mittwald/flow-remote-react-components` (mStudio extension):
+     node_modules/@mittwald/flow-remote-react-components/USAGE.md. In that
+     case, always import from this package, even if the documentation's
+     examples show `@mittwald/flow-react-components`.
+   - `@mittwald/flow-remote-vue-components` (mStudio extension in Vue, beta):
+     node_modules/@mittwald/flow-remote-vue-components/USAGE.md.
+2. Read https://flow.mittwald.de/llms.txt and open the page linked there
+   before you decide on a component, a layout or a piece of UI copy. Do not
+   answer from memory.
+3. If you are building a new app, page or flow, first pick the matching
+   template from the "Templates" section in llms.txt: first the app shell,
+   then the page template, then overlays and building blocks. Start from the
+   template's example code. Only deviate from it if a different layout is
+   explicitly requested – even for quick prototypes.

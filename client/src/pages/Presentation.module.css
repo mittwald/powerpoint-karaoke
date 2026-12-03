@@ -1,0 +1,44 @@
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+/*
+ * Each layer is its own stacking context, so z-indexed content inside a
+ * slide (text, logo) cannot rise above the other layer during a dissolve.
+ */
+.slideLayer {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  z-index: 0;
+}
+
+/*
+ * Dissolve: the incoming slide fades in on top of the outgoing one, which
+ * stays fully opaque underneath. Fading both at once would let the black
+ * stage shine through halfway and dim the picture.
+ */
+.entering {
+  z-index: 1;
+  animation-name: dissolve-in;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+}
+
+@keyframes dissolve-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entering {
+    animation: none;
+  }
+}

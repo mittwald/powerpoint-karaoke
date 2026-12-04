@@ -171,6 +171,7 @@ export async function registerRoutes(app: Express, fallbackPhotos: PhotoWithAttr
         id: presentation.id,
         title: presentation.title,
         keywords: presentation.keywords,
+        difficulty: presentation.difficulty,
         slides: presentation.slides,
       });
     } catch (error) {

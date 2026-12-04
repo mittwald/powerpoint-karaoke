@@ -1,5 +1,5 @@
-import { useEffect, useState, useCallback } from "react";
-import { useLocation, useRoute } from "wouter";
+import { useEffect, useMemo, useState, useCallback, type CSSProperties } from "react";
+import { useLocation, useRoute, useSearch } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import {
   Button,
@@ -13,6 +13,18 @@ import {
 import { type Slide } from "@shared/schema";
 import PresentationSlide from "@/components/PresentationSlide";
 import PresentationControls from "@/components/PresentationControls";
+import PresentationTimer from "@/components/PresentationTimer";
+import OvertimeChaos from "@/components/OvertimeChaos";
+import {
+  TechnicalDifficultyOverlay,
+  TechnicalDifficultyPill,
+  TechnicalDifficultyScreen,
+} from "@/components/TechnicalDifficulties";
+import { usePresentationTimer } from "@/hooks/usePresentationTimer";
+import { useTechnicalDifficulties } from "@/hooks/useTechnicalDifficulties";
+import { EASY_MODE_WARNING_MS } from "@/lib/technicalDifficulties";
+import { playbackSettingsFromSearch } from "@/lib/playbackSettings";
+import { getOvertimeLevel, getRainDropCount } from "@/lib/overtime";
 import styles from "./Presentation.module.css";
 
 const SLIDE_DISSOLVE_MS = 700;
@@ -51,6 +63,7 @@ export default function Presentation() {
     id: string;
     title: string;
     keywords: string[];
+    difficulty?: string;
     slides: Slide[];
   }>({
     queryKey: ["/api/presentations", params?.id],
@@ -72,6 +85,24 @@ export default function Presentation() {
 
   const handlePrevious = useCallback(() => goTo((current) => current - 1), [goTo]);
   const handleNext = useCallback(() => goTo((current) => current + 1), [goTo]);
+
+  const search = useSearch();
+  const settings = useMemo(() => playbackSettingsFromSearch(search), [search]);
+  const totalMs = settings.presentationMinutes * 60_000;
+  const timer = usePresentationTimer({
+    currentSlide,
+    slideCount: slides.length,
+    totalMs,
+    autoAdvance: settings.autoAdvance,
+    onAdvance: handleNext,
+  });
+  const overtimeLevel = getOvertimeLevel(timer.totalRemainingMs);
+  const technicalDifficulty = useTechnicalDifficulties({
+    enabled: settings.technicalDifficulties,
+    isRunning: timer.isRunning,
+    // Easy mode gets a heads-up before each difficulty.
+    warningMs: data?.difficulty === "easy" ? EASY_MODE_WARNING_MS : 0,
+  });
 
   // Unmount the outgoing slide once the incoming one has fully faded in.
   useEffect(() => {
@@ -144,24 +175,34 @@ export default function Presentation() {
   }
 
   return (
-    <div className={styles.stage}>
-      {/* One keyed list, so the outgoing slide keeps its component instance
-          instead of remounting (which would e.g. restart chart animations). */}
-      {[previousSlide, currentSlide].map((index) => {
-        if (index === null || !slides[index]) return null;
-        const isEntering = index === currentSlide;
-        return (
-          <div
-            key={index}
-            className={isEntering ? `${styles.slideLayer} ${styles.entering}` : styles.slideLayer}
-            style={isEntering ? { animationDuration: `${SLIDE_DISSOLVE_MS}ms` } : undefined}
-            aria-hidden={!isEntering}
-            inert={!isEntering}
-          >
-            <PresentationSlide slide={slides[index]} />
-          </div>
-        );
-      })}
+    <div className={styles.stage} data-overtime-level={overtimeLevel || undefined}>
+      <TechnicalDifficultyScreen active={technicalDifficulty}>
+        {/* One keyed list, so the outgoing slide keeps its component instance
+            instead of remounting (which would e.g. restart chart animations). */}
+        {[previousSlide, currentSlide].map((index) => {
+          if (index === null || !slides[index]) return null;
+          const isEntering = index === currentSlide;
+          return (
+            <div
+              key={index}
+              className={isEntering ? `${styles.slideLayer} ${styles.entering}` : styles.slideLayer}
+              style={
+                isEntering
+                  ? ({ "--dissolve-duration": `${SLIDE_DISSOLVE_MS}ms` } as CSSProperties)
+                  : undefined
+              }
+              aria-hidden={!isEntering}
+              inert={!isEntering}
+            >
+              <PresentationSlide slide={slides[index]} />
+            </div>
+          );
+        })}
+      </TechnicalDifficultyScreen>
+      <TechnicalDifficultyOverlay active={technicalDifficulty} />
+      <OvertimeChaos level={overtimeLevel} dropCount={getRainDropCount(timer.totalRemainingMs)} />
+      <PresentationTimer timer={timer} totalMs={totalMs} />
+      <TechnicalDifficultyPill active={technicalDifficulty} />
       <PresentationControls
         currentSlide={currentSlide}
         totalSlides={slides.length}

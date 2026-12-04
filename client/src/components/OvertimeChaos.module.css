@@ -1,0 +1,73 @@
+.chaos {
+  position: fixed;
+  inset: 0;
+  z-index: 5; /* above the slides, below timer and controls (z-index 10) */
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/*
+ * A red heartbeat throbbing at the screen edges (lub-dub, 50-60 bpm).
+ * Two beats per cycle: keep cycles >= 1s to stay well below 3 flashes/s.
+ */
+.vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 12vmin 4vmin rgb(220 38 38 / 0.55);
+  animation: heartbeat 1200ms ease-out infinite;
+}
+
+.chaos[data-level="4"] .vignette {
+  box-shadow: inset 0 0 18vmin 7vmin rgb(220 38 38 / 0.7);
+  animation-duration: 1000ms;
+}
+
+@keyframes heartbeat {
+  0%,
+  45%,
+  100% {
+    opacity: 0.35;
+  }
+  12% {
+    opacity: 1;
+  }
+  28% {
+    opacity: 0.6;
+  }
+  36% {
+    opacity: 0.95;
+  }
+}
+
+.drop {
+  position: absolute;
+  top: -4rem;
+  line-height: 1;
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  filter: drop-shadow(0 0.25rem 0.5rem rgb(0 0 0 / 0.6));
+}
+
+@keyframes fall {
+  from {
+    transform: translateY(0) rotate(0deg);
+  }
+  to {
+    transform: translateY(calc(100vh + 8rem)) rotate(var(--spin));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vignette {
+    animation: none;
+    opacity: 0.8;
+  }
+
+  /* No falling: the debris just lies scattered across the screen. */
+  .drop {
+    top: var(--rest-y);
+    animation: none;
+    transform: rotate(var(--spin));
+  }
+}

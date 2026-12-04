@@ -24,6 +24,7 @@
 .entering {
   z-index: 1;
   animation-name: dissolve-in;
+  animation-duration: var(--dissolve-duration, 700ms);
   animation-timing-function: ease-in-out;
   animation-fill-mode: both;
 }
@@ -39,6 +40,55 @@
 
 @media (prefers-reduced-motion: reduce) {
   .entering {
+    animation: none;
+  }
+}
+
+/*
+ * Overtime level 3+: the slides themselves get seasick. The sway sits on the
+ * stage's slide layers, so it combines with (and outlasts) the dissolve.
+ */
+.stage[data-overtime-level="3"] .slideLayer,
+.stage[data-overtime-level="4"] .slideLayer {
+  translate: 0 0;
+  animation: seasick 7s ease-in-out infinite;
+}
+
+.stage[data-overtime-level="4"] .slideLayer {
+  animation-duration: 4.5s;
+}
+
+.stage[data-overtime-level="4"] .slideLayer.entering {
+  animation:
+    dissolve-in var(--dissolve-duration, 700ms) ease-in-out both,
+    seasick 4.5s ease-in-out infinite;
+}
+
+.stage[data-overtime-level="3"] .slideLayer.entering {
+  animation:
+    dissolve-in var(--dissolve-duration, 700ms) ease-in-out both,
+    seasick 7s ease-in-out infinite;
+}
+
+@keyframes seasick {
+  0%,
+  100% {
+    rotate: 0deg;
+    scale: 1;
+  }
+  25% {
+    rotate: -1.5deg;
+    scale: 1.03;
+  }
+  75% {
+    rotate: 1.5deg;
+    scale: 1.03;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage[data-overtime-level] .slideLayer,
+  .stage[data-overtime-level] .slideLayer.entering {
     animation: none;
   }
 }

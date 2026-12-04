@@ -5,8 +5,10 @@ import {
   Action,
   ActionGroup,
   Button,
+  Checkbox,
   ColumnLayout,
   Content,
+  Flex,
   Heading,
   IconDanger,
   IllustratedMessage,
@@ -14,8 +16,6 @@ import {
   Modal,
   NumberField,
   Option,
-  RadioButton,
-  RadioGroup,
   Section,
   Select,
   Text,
@@ -34,6 +34,17 @@ import {
   MIN_SLIDE_COUNT,
 } from "@shared/schema";
 import GeneratingModal from "./GeneratingModal";
+import {
+  DEFAULT_PRESENTATION_MINUTES,
+  MAX_PRESENTATION_MINUTES,
+  MIN_PRESENTATION_MINUTES,
+  type PlaybackSettings,
+  playbackSettingsToSearch,
+} from "@/lib/playbackSettings";
+
+// Playback settings are only used when showing the presentation; they are not
+// sent to the generator.
+type FormValues = KeywordInput & PlaybackSettings;
 
 const LANGUAGE_OPTIONS: { value: KeywordInput["language"]; label: string }[] = [
   { value: "english", label: "English" },
@@ -49,9 +60,9 @@ const DIFFICULTY_OPTIONS: {
   label: string;
   description: string;
 }[] = [
-  { value: "easy", label: "Easy", description: "Slightly amusing" },
-  { value: "medium", label: "Medium", description: "Moderately absurd" },
-  { value: "hard", label: "Hard", description: "Completely ridiculous" },
+  { value: "easy", label: "Easy", description: "amusing" },
+  { value: "medium", label: "Medium", description: "absurd" },
+  { value: "hard", label: "Hard", description: "ridiculous" },
 ];
 
 async function generatePresentation(values: KeywordInput): Promise<string> {
@@ -77,7 +88,7 @@ export default function KeywordForm() {
   const errorModal = useModalController();
   const submitController = useFormSubmitController();
 
-  const form = useForm<KeywordInput>({
+  const form = useForm<FormValues>({
     defaultValues: {
       keyword1: "",
       keyword2: "",
@@ -86,16 +97,29 @@ export default function KeywordForm() {
       difficulty: "medium",
       language: "english",
       slideCount: 15,
+      presentationMinutes: DEFAULT_PRESENTATION_MINUTES,
+      autoAdvance: false,
+      technicalDifficulties: false,
     },
   });
 
   const Field = typedField(form);
 
-  const handleSubmit = async (values: KeywordInput) => {
+  const handleSubmit = async ({
+    presentationMinutes,
+    autoAdvance,
+    technicalDifficulties,
+    ...input
+  }: FormValues) => {
     generatingModal.open();
     try {
-      const id = await generatePresentation(values);
-      return () => navigate(`/presentation/${id}`);
+      const id = await generatePresentation(input);
+      const search = playbackSettingsToSearch({
+        presentationMinutes,
+        autoAdvance,
+        technicalDifficulties,
+      });
+      return () => navigate(`/presentation/${id}?${search}`);
     } catch (error) {
       console.error("Error:", error);
       setErrorMessage(
@@ -119,10 +143,6 @@ export default function KeywordForm() {
       <Form form={form} onSubmit={handleSubmit} submitController={submitController}>
         <Section>
           <Heading>Topic</Heading>
-          <Text>
-            Enter at least one keyword and we generate a presentation you have
-            never seen before.
-          </Text>
           <ColumnLayout m={[1, 1, 1]}>
             <Field
               name="keyword1"
@@ -143,35 +163,36 @@ export default function KeywordForm() {
               </TextField>
             </Field>
           </ColumnLayout>
-          <Field
-            name="presenterName"
-            rules={{ required: "Enter the name of the presenter" }}
-          >
-            <TextField placeholder="e.g. Prof. Dr. Luisa Faßbender" data-testid="input-presenter-name">
-              <Label>Presenter name</Label>
-            </TextField>
-          </Field>
-        </Section>
-        <Section>
-          <Heading>Settings</Heading>
-          <Field name="difficulty" rules={{ required: "Choose an absurdity level" }}>
-            <RadioGroup m={[1, 1, 1]} data-testid="select-difficulty">
-              <Label>Absurdity level</Label>
-              {DIFFICULTY_OPTIONS.map((option) => (
-                <RadioButton key={option.value} value={option.value}>
-                  <Text>{option.label}</Text>
-                  <Content>{option.description}</Content>
-                </RadioButton>
-              ))}
-            </RadioGroup>
-          </Field>
-          <ColumnLayout m={[1, 1]}>
+          <ColumnLayout m={[2, 1]}>
+            <Field
+              name="presenterName"
+              rules={{ required: "Enter the name of the presenter" }}
+            >
+              <TextField placeholder="e.g. Prof. Dr. Luisa Faßbender" data-testid="input-presenter-name">
+                <Label>Presenter name</Label>
+              </TextField>
+            </Field>
             <Field name="language" rules={{ required: "Choose a language" }}>
               <Select data-testid="select-language">
                 <Label>Language</Label>
                 {LANGUAGE_OPTIONS.map((option) => (
                   <Option key={option.value} value={option.value}>
                     {option.label}
+                  </Option>
+                ))}
+              </Select>
+            </Field>
+          </ColumnLayout>
+        </Section>
+        <Section>
+          <Heading>Settings</Heading>
+          <ColumnLayout m={[1, 1, 1]}>
+            <Field name="difficulty" rules={{ required: "Choose an absurdity level" }}>
+              <Select data-testid="select-difficulty">
+                <Label>Absurdity level</Label>
+                {DIFFICULTY_OPTIONS.map((option) => (
+                  <Option key={option.value} value={option.value}>
+                    {`${option.label} (${option.description})`}
                   </Option>
                 ))}
               </Select>
@@ -198,12 +219,47 @@ export default function KeywordForm() {
                 <Label>Number of slides</Label>
               </NumberField>
             </Field>
+            <Field
+              name="presentationMinutes"
+              rules={{
+                required: "Enter the presentation time",
+                min: {
+                  value: MIN_PRESENTATION_MINUTES,
+                  message: `A presentation takes at least ${MIN_PRESENTATION_MINUTES} minute`,
+                },
+                max: {
+                  value: MAX_PRESENTATION_MINUTES,
+                  message: `A presentation takes at most ${MAX_PRESENTATION_MINUTES} minutes`,
+                },
+              }}
+            >
+              <NumberField
+                minValue={MIN_PRESENTATION_MINUTES}
+                maxValue={MAX_PRESENTATION_MINUTES}
+                formatOptions={{ style: "unit", unit: "minute", unitDisplay: "long" }}
+                data-testid="input-presentation-minutes"
+              >
+                <Label>Presentation time</Label>
+              </NumberField>
+            </Field>
           </ColumnLayout>
-          <ActionGroup>
+          <Flex align="center" justify="space-between" wrap="wrap" gap="m">
+            <Flex align="center" wrap="wrap" columnGap="l" rowGap="s">
+              <Field name="autoAdvance">
+                <Checkbox data-testid="checkbox-auto-advance">
+                  Auto-advance slides
+                </Checkbox>
+              </Field>
+              <Field name="technicalDifficulties">
+                <Checkbox data-testid="checkbox-technical-difficulties">
+                  Technical difficulties
+                </Checkbox>
+              </Field>
+            </Flex>
             <SubmitButton showFeedback={false} data-testid="button-generate">
               Generate presentation
             </SubmitButton>
-          </ActionGroup>
+          </Flex>
         </Section>
       </Form>
 

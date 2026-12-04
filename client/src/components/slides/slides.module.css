@@ -22,7 +22,7 @@
   top: clamp(1rem, 3vw, 2rem);
   right: clamp(1rem, 3vw, 2rem);
   z-index: 2;
-  height: clamp(2rem, 4vw, 3rem);
+  height: clamp(1.5rem, 3vw, 2.25rem);
   aspect-ratio: 2082 / 386;
   background: #fff;
   opacity: 0.9;
